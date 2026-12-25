@@ -1,0 +1,14 @@
+Ref,Qty,Part,Value,Footprint,Have it?,Notes
+U1,1,"Quad buffer, 74AHCT family",SN74AHCT125N (DIP-14),"DIP-14, 7.62 mm",yes (5 ordered),push into the socket last; notch toward PI SIDE
+U1 socket,1,DIP-14 IC socket,,"DIP-14, 7.62 mm",yes (came with the chips),
+C1,1,Ceramic capacitor,"100 nF (104), 50 V",2.54 or 5.08 mm leads,yes (ALLECIN kit),either way round
+C2,1,Electrolytic capacitor,"1000 uF, 10 V or more, 10 x 17 mm","radial, 5 mm leads",yes,stripe (-) toward the chip
+R1,1,"Resistor, 1/4 W",330 ohm (orange-orange-brown),"axial, 10.16 mm",yes,or a wire link if the ring already has its 330 ohm
+"J1, J2",2,"Male pin header, 1x3, 2.54 mm",,vertical,yes (Glarks kit),short pins through the board
+J3,1,"Male pin header, 1x2, 2.54 mm",,vertical,yes (Glarks kit),short pins through the board
+J4,1,"Male pin header, 1x10, 2.54 mm",,vertical,yes (Glarks kit),optional: only to use the expansion channels
+TP1-TP4,4,Test pads,,"2 mm pads, 1 mm holes",on the board,"nothing to fit; probe them, or solder in a wire loop"
+JA2-JA4,3,Solder-jumper links (closed),,on the board,on the board,leave alone unless using that expansion input: then cut the link
+R2,1,"Resistor, 1/4 W",1 kohm (brown-black-red),"axial, 7.62 mm",check,optional: power light
+LED1,1,"LED, 3 mm, any colour",,"3 mm, 2.54 mm leads",check,optional: power light; flat side (cathode) toward the square pad
+PCB,1,Domino LED hub v1.1,"60 x 40 mm, 2 layers, 1.6 mm",,order from PCBWay,domino-hub-gerbers.zip

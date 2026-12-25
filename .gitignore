@@ -1,0 +1,31 @@
+# Only what's listed here goes on GitHub. Everything else in this folder stays private:
+# games, saves, settings, order lists, planning notes, downloads and build output.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/cad/
+!/deploy/
+!/discd/
+!/docs/
+!/pcb/
+
+/discd/*
+!/discd/Cargo.toml
+!/discd/Cargo.lock
+!/discd/build.rs
+!/discd/src/
+!/discd/assets/
+
+/cad/viewer/
+/cad/reference photos/annotated/
+/cad/out/*
+!/cad/out/*.stl
+!/cad/out/*.png
+
+/deploy/discd.toml
+*.kicad_prl
+fp-info-cache
+__pycache__/
+*.bak
+*.gcode

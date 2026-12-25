@@ -1,0 +1,39 @@
+# Domino settings: /opt/domino/data/discd.toml on the Pi.
+# Players and discs live in console.toml next to this file (the dashboard edits that one).
+# Restart after editing: sudo systemctl restart discd
+
+# parent dashboard: http://<pi-name>.local/
+dashboard_port = 80
+# a PIN the dashboard asks for before changing anything; empty = no PIN (home network only)
+dashboard_pin = ""
+
+[hardware]
+# false on a PC: keys stand in for the readers, buttons and LEDs
+enabled = true
+# PN532 NFC readers (I2C mode). Check the bus numbers with: i2cdetect -l
+disc_i2c = "/dev/i2c-1"         # under the record well: GPIO2 SDA / GPIO3 SCL
+token_i2c = "/dev/i2c-2"        # behind the token slot: GPIO4 SDA / GPIO5 SCL (dtoverlay=i2c2-pi5,pins_4_5)
+# the 36 chained WS2812B LEDs: SPI0 MOSI = GPIO10, through the 74AHCT125
+leds_spi = "/dev/spidev0.0"
+# 0..1. Keep at or below 0.3: 36 LEDs at full white draw over 2 A from the Pi's 5 V pins
+led_brightness = 0.3
+# wake the TV and switch to the console when a token goes in; standby after a long idle
+cec = true
+cec_device = "/dev/cec0"
+# the pause button is a keyboard key (gpio-key overlay, KEY_PAUSE on GPIO17): no setting needed
+
+# Overrides for libretro core options (key = "value"). Keys come from each core.
+[core_options]
+# PlayStation: the ARM dynamic recompiler, needed for full speed on the Pi
+pcsx_rearmed_drc = "enabled"
+pcsx_rearmed_neon_enhancement_enable = "disabled"
+# Nintendo 64: GLES renderer at native resolution, which the Pi 5 runs at full speed
+mupen64plus-rdp-plugin = "gliden64"
+mupen64plus-rsp-plugin = "hle"
+mupen64plus-cpucore = "dynamic_recompiler"
+mupen64plus-43screensize = "640x480"
+mupen64plus-EnableFBEmulation = "True"
+# Mega Drive: no overscan borders
+genesis_plus_gx_overscan = "disabled"
+# Game Boy: original green palette off, plain grey
+gambatte_gb_colorization = "disabled"

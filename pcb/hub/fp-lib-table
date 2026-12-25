@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "domino")(type "KiCad")(uri "${KIPRJMOD}/domino.pretty")(options "")(descr "Domino hub parts"))
+)

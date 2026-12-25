@@ -1,0 +1,24 @@
+# Domino: let the console (it runs in group "input") open game controllers' raw HID
+# devices, so SDL's HIDAPI drivers give them full support: PlayStation light bars, player
+# lights and rumble, Switch Pro controllers and Joy-Con, Xbox, 8BitDo, Steam.
+# Installed to /etc/udev/rules.d/ by deploy/setup-pi.sh.
+#
+# A controller's HID device is named "BUS:VENDOR:PRODUCT.N", e.g. 0005:054C:0CE6.0004
+# (bus 0005 = Bluetooth, 0003 = USB), so matching "*VENDOR:*" on KERNELS covers both.
+# The ATTRS{idVendor} lines catch USB controllers whose HID name differs.
+
+# Sony (DualShock 4, DualSense)
+KERNEL=="hidraw*", KERNELS=="*054C:*", MODE="0660", GROUP="input"
+KERNEL=="hidraw*", ATTRS{idVendor}=="054c", MODE="0660", GROUP="input"
+# Nintendo (Switch Pro controller, Joy-Con)
+KERNEL=="hidraw*", KERNELS=="*057E:*", MODE="0660", GROUP="input"
+KERNEL=="hidraw*", ATTRS{idVendor}=="057e", MODE="0660", GROUP="input"
+# Microsoft (Xbox)
+KERNEL=="hidraw*", KERNELS=="*045E:*", MODE="0660", GROUP="input"
+KERNEL=="hidraw*", ATTRS{idVendor}=="045e", MODE="0660", GROUP="input"
+# 8BitDo
+KERNEL=="hidraw*", KERNELS=="*2DC8:*", MODE="0660", GROUP="input"
+KERNEL=="hidraw*", ATTRS{idVendor}=="2dc8", MODE="0660", GROUP="input"
+# Valve (Steam Controller)
+KERNEL=="hidraw*", KERNELS=="*28DE:*", MODE="0660", GROUP="input"
+KERNEL=="hidraw*", ATTRS{idVendor}=="28de", MODE="0660", GROUP="input"

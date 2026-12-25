@@ -1,0 +1,35 @@
+[package]
+name = "discd"
+version = "0.1.0"
+edition = "2024"
+description = "Domino front-end: libretro host, tokens, discs, saves and time limits"
+
+[dependencies]
+anyhow = "1.0.105"
+env_logger = "0.11.13"
+libloading = "0.9.1"
+jiff = "1"
+log = "0.4.35"
+# SDL3 is linked by build.rs: the prebuilt copy on Windows, the system libSDL3 on Linux.
+sdl3-sys = { version = "0.7.4", default-features = false }
+serde = { version = "1.0.230", features = ["derive"] }
+toml = "1.2.3"
+fontdue = "0.9.5"
+serde_json = "1.0.157"
+png = "0.17"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"   # I2C/SPI ioctls for the NFC readers and LEDs
+
+[build-dependencies]
+cc = "1"   # compiles src/retro_log.c (libretro's printf-style log callback)
+
+[profile.dev]
+opt-level = 1       # cores run in their own DLLs, but keep the frontend snappy in debug
+
+[profile.release]
+# the build installed on the Pi (deploy/setup-pi.sh): smaller and faster, symbols kept
+# for readable backtraces in the journal
+lto = "thin"
+codegen-units = 1
+debug = "line-tables-only"

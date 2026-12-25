@@ -1,0 +1,104 @@
+# Domino: sizes of the bought parts, in millimetres.
+#
+# Change a number here, then re-run the CAD to update the STLs:
+#   .venv\Scripts\python.exe cad\parts.py        (discs and tokens: the NFC coin)
+#   .venv\Scripts\python.exe cad\enclosure.py    (the case: everything else)
+# enclosure.py must still report "collisions: none".
+#
+# Each section says where its numbers came from: "calipers" (the real part), "photo"
+# (scaled from a picture in cad/reference photos/, good to about 0.3 mm) or "listing"
+# (datasheet or shop page, not checked yet). Replace a guess with a real measurement
+# whenever you can, and update the "source" line.
+
+
+[nfc_coin]                  # NTAG215 25 mm coin tag (in every disc and token)
+source = "calipers 2026-12-22 (thickness); diameter from the listing, fits the pocket"
+diameter = 25.0
+thickness = 0.8
+
+
+[nfc_reader]                # red PN532 V3 board (two: under the record well and behind the token slot)
+source = "calipers 2026-12-22 (width, height); holes from 'reference photos/NFC reader.jpg'"
+width = 42.7                # along the 8-pin SPI header
+height = 40.6               # along the 4-pin I2C header
+thickness = 1.6             # listing
+parts_height = 4.0          # tallest part on the component side (listing). CHECK
+# Two mounting holes at opposite corners: with the component side up and the SPI
+# header along the top, one is top-left and the other bottom-right.
+hole_diameter = 3.0         # photo: about 3 mm. CHECK with calipers
+hole_pad = 5.8              # the plated ring round each hole (photo)
+hole_inset = 7.3            # each hole's centre from the two nearest edges (photo)
+# so the holes are 42.7 - 2 x 7.3 = 28.1 mm apart one way and 40.6 - 2 x 7.3 = 26.0 the other
+
+
+[push_button]               # 12 mm momentary panel button (pause, and power on the back)
+source = "calipers 2026-12-22; nut from 'reference photos/push button.jpg'"
+thread = 11.3               # threaded body, across
+flange_diameter = 14.2      # the rim that sits on the panel
+flange_height = 2.2
+cap_diameter = 9.1          # the round button you press
+cap_height = 3.2            # above the flange, not pressed
+body_with_flange = 19.9     # from the top of the flange to the bottom of the body (the photo
+                            # check shows the 19.9 includes the flange: 17.7 under it)
+terminals = 5.9             # solder tabs below the body
+nut_corners = 15.5          # lock nut across its corners (photo: about 15.3)
+nut_thickness = 5.0         # calipers
+thread_length = 10.1        # threaded part under the flange (photo)
+# so the thickest panel it can clamp is thread_length - nut_thickness = 5.1 mm
+press_to_click = 1.5        # travel before it clicks (estimate)
+
+
+[raspberry_pi]              # Raspberry Pi 5 board (official drawing)
+source = "official mechanical drawing and STEP model (datasheets.raspberrypi.com/rpi5), checked 2026-12-22"
+board = [85.0, 56.0, 1.6]   # length, width, thickness
+holes = [3.5, 61.5, 3.5, 52.5]          # hole x (from the SD-card edge) and y (from the port edge)
+port_usbc = 11.2            # port centres, from the SD-card edge
+port_hdmi0 = 25.8
+port_hdmi1 = 39.2
+gpio = [32.5, 52.5, 51.0, 5.0]          # header centre x, y (as above), length, width
+height_above = 14.0         # the Active Cooler above the board: not in the official model. CHECK
+# The USB and Ethernet jacks, from the official STEP model (RaspberryPi5-step.zip):
+jack_height = 16.2          # the USB stacks above the board (Ethernet 13.3)
+jack_x = [66.4, 85.0]       # their span from the SD-card edge, over the board (they overhang 3.1 more)
+jack_y = [2.3, 54.2]        # their span from the port edge
+
+
+[led_rings]                 # WS2812B rings in the token dish
+source = "calipers 2026-12-22 (24-ring diameters, board, LED height; 12-ring outer); LED circles and 12-ring inner from 'reference photos/LED rings.jpg'"
+# The 24-ring is a halo round the token dish, under the white deck; the 12-ring sits
+# under the dish floor. On both, the LEDs sit toward the outer edge (capacitors inside).
+ring24 = [75.0, 90.0]       # inner and outer diameter (the photo agrees: 75.4 / 89.9)
+ring12 = [35.2, 50.0]       # outer calipers, inner from the photo
+pcb = 1.5
+led_height = 1.3            # LED above the board (2.8 including the board)
+led_circle24 = 85.0         # across the 24-ring's LED centres (photo)
+led_circle12 = 44.5         # across the 12-ring's LED centres (photo)
+led_width = 6.6             # width of the channel each ring's LEDs sit in (5 mm LEDs + clearance; prints ~6.0)
+
+
+[usb_panel]                 # dual USB 3.0 flush mount on the front: round, threaded, held by a nut
+source = "calipers 2026-12-22 (diameters, depth, nut); lengths along it from 'reference photos/USB side.jpg'"
+# From the front: a round plate, then a smooth collar (the lip) that goes through the
+# wall's hole, then the thread, which the nut clamps from inside.
+front_plate = 32.1          # the round front plate, across
+lip = 29.2                  # the collar behind the plate, across (the wall hole is this + 1.2)
+thread = 25.9               # threaded body, across
+depth = 44.8                # front face to the end of the strain relief (the cables carry on 2 ft)
+plate_thickness = 2.3       # photo. CHECK with calipers
+lip_thickness = 3.5         # photo. CHECK with calipers
+thread_length = 20.4        # photo
+nut_corners = 39.0          # lock nut across its corners (calipers)
+nut_thickness = 9.9         # calipers
+cable_bend = 20.0           # room behind the strain relief before the cables can turn
+
+
+[capacitor]                 # 1000 uF electrolytic across the LEDs' 5V/GND (stands on the hub board)
+source = "calipers 2026-12-22"
+diameter = 10.0
+height = 17.0               # the can, without its leads
+
+
+[perfboard]                 # level-shifter board
+source = "listing"
+board = [60.0, 40.0]
+peg_spacing = [55.0, 35.0]  # corner hole centres
