@@ -14,6 +14,7 @@ page numbers, read from the link targets Edge writes. Then pypdf adds bookmarks.
 In the prose, [[key]] stands for "Part n" of that key, so the numbers follow the order below.
 """
 import re
+from urllib.parse import quote_plus
 import subprocess
 from datetime import date
 from pathlib import Path
@@ -95,11 +96,12 @@ TOTAL = len(PARTS)
 SUBS = {  # part: [(anchor id, contents line)]
     "start": [("stages", "The whole build at a glance"), ("howto", "How to use this guide"),
               ("colours", "The colour code"), ("safety", "Safety"),
-              ("checkfirst", "Three things to check before you begin")],
+              ("checkfirst", "Three things to check before you begin"), ("credits", "Where the idea came from")],
     "materials": [("mat-print", "Printing"), ("mat-elec", "Electronic parts"),
-                  ("mat-hw", "Screws, inserts and other hardware"), ("mat-wire", "Wire and supplies")],
+                  ("mat-hw", "Screws, inserts and other hardware"), ("mat-wire", "Wire and supplies"),
+                  ("mat-amazon", "The products I used, on Amazon.ca")],
     "printer": [("slicer", "Slicer settings"), ("pausing", "How to pause a print to add a coin")],
-    "tests": [("testlist", "The ten fit tests")],
+    "tests": [("testlist", "The eleven fit tests")],
     "caseprint": [("caselist", "The eleven case parts"), ("afterprint", "Cleaning up the prints")],
     "discs": [("discprint", "Game discs"), ("tokenprint", "Player tokens")],
     "know": [("rightway", "The three parts that must go the right way round")],
@@ -259,6 +261,33 @@ TOOLS = [  # tool, what it's for, tip, needed, group
 ]
 
 
+# What the author bought: (part, product name on Amazon.ca, search words that find it)
+BOUGHT = [
+    ("Raspberry Pi 5 kit (Pi, cooler, power supply, HDMI cable, 64 GB card)", "iRasptek Starter Kit for Raspberry Pi 5 RAM 4GB, 64GB Edition", "iRasptek Starter Kit for Raspberry Pi 5 RAM 4GB 64GB Edition"),
+    ("NFC readers, pack of 3", "ALMOCN 3PCS PN532 NFC NXP RFID Module V3 Kit", "ALMOCN 3PCS PN532 NFC NXP RFID Module V3 Kit"),
+    ("NFC coin tags, pack of 50", "Emperoch 50 Pcs NFC Cards, Ntag 215, 25 mm Round", "Emperoch 50 Pcs NFC Cards Ntag 215 25 mm Round"),
+    ("LED rings", "WS2812b Led Ring Addressable 8/16/24/35/45Leds 5050 RGB: one 24LED and one 12LED", "WS2812b Led Ring Addressable 8/16/24/35/45Leds 5050 RGB"),
+    ("LED signal chip, pack of 5 with sockets", "SN74AHCT125N, DIP-14", "SN74AHCT125N DIP-14 socket"),
+    ("Perfboard", "MECCANIXITY prototype board, 60 x 40 mm", "MECCANIXITY prototype PCB board 60x40mm"),
+    ("Pin headers", "Glarks 248Pcs 40 Pin Breakaway Pin Headers, 2.54mm", "Glarks 248Pcs 40 Pin Breakaway Pin Headers 2.54mm"),
+    ("Ceramic capacitors (for the 0.1 µF one)", "ALLECIN ceramic capacitor kit", "ALLECIN ceramic capacitor assortment kit 0.1uF"),
+    ("Jumper wires", "10cm+20cm 240pcs Breadboard Jumper Wires Cable Kit", "10cm+20cm 240pcs Breadboard Jumper Wires Cable Kit"),
+    ("Push buttons, pack of 24", "Gebildet 24pcs 12mm Momentary Push Button", "Gebildet 24pcs 12mm Momentary Push Button"),
+    ("Front USB ports", "2 Ports Dual USB 3.0 AUX Flush Mount Extension Cable, 3 Feet", "2 Ports Dual USB 3.0 AUX Flush Mount Car Mount Extension Cable 3 Feet"),
+    ("Brass inserts, with soldering-iron tips", "INCLY 440PCS Brass Threaded Inserts M2-M6", "INCLY 440PCS Brass Threaded Inserts M2 M2.5 M3 M4 M5 M6"),
+]
+
+
+def amazon(words):
+    """An Amazon.ca search for a product's name (no affiliate tag). Listings come and go; a search keeps working."""
+    return "https://www.amazon.ca/s?k=" + quote_plus(words)
+
+
+def bought_table():
+    return table(["Part", "What I bought", "Link"],
+                 [(f"<b>{esc(a)}</b>", esc(b), f'<a class="xref" href="{amazon(q)}">Find on Amazon.ca</a>') for a, b, q in BOUGHT], "list")
+
+
 def tools_table():
     out = []
     for g, title in (("print", "For printing"), ("elec", "For soldering and wiring"), ("gen", "General")):
@@ -317,7 +346,13 @@ def materials_tables():
     return (f'<h3 id="mat-print">Printing</h3>{t(printing)}'
             f'<h3 id="mat-elec">Electronic parts</h3>{t(elec)}'
             f'<h3 id="mat-hw">Screws, inserts and other hardware</h3>{t(hardware)}'
-            f'<h3 id="mat-wire">Wire and supplies</h3><p>Easy to forget: check you have these before you start.</p>{t(extra, "Amount")}')
+            f'<h3 id="mat-wire">Wire and supplies</h3><p>Easy to forget: check you have these before you start.</p>{t(extra, "Amount")}'
+            f'<h3 id="mat-amazon">The products I used, on Amazon.ca</h3>'
+            f'<p>These are the exact products in this build. Each link searches Amazon.ca for the product by name, because '
+            f'listings come and go. Any equivalent part works if it matches the sizes in the tables above. '
+            f'These aren\'t affiliate links.</p>{bought_table()}'
+            f'<p class="note">Not listed, because I already had them: the 1000 µF capacitor, 330 Ω resistor, M2.5 and M3 screws, '
+            f'rubber feet and filament. The hub board\'s M2 × 6 screws are extra.</p>')
 
 
 def hub_steps():
@@ -479,7 +514,7 @@ def stage_table():
     for sec, ps in SECTIONS[:-1]:
         what = {
             "Getting ready": "Read the guide, learn the words, gather the tools and materials.",
-            "3D printing": "Set up the printer, print ten small fit tests, then the case, the discs and the tokens.",
+            "3D printing": "Set up the printer, print eleven small fit tests, then the case, the discs and the tokens.",
             "Electronics": "Learn to solder, prepare the readers, build the hub board, wire the rings and buttons, make the cables.",
             "Assembly": "Fit the brass inserts, build the deck and the base, plug everything together, test, and close the case.",
             "Software and first use": "Install the software (if needed), set up the children, discs and controllers, then a heat test and a test week.",
@@ -533,6 +568,13 @@ but using one code throughout makes checking much easier. The jumper wires peel 
     "slot together. Do it before you print the base, which takes many hours.</li>"
     "<li><b>Find the Pi's J2.</b> It's a pair of small holes labelled \"J2\", next to the small battery connector (J5) on "
     "the Pi 5. The power button connects there ([[buttons]]).</li></ol>")}
+<h3 id="credits">Where the idea came from</h3>
+<p>Domino was inspired by <b>Skiva</b>, the console Simon Edwardsson built and wrote about in
+<a class="xref" href="https://simedw.com/2026/12/10/skiva-retro-console/">I built a retro game console for my kids</a>
+(10 December 2026). The big ideas come from there: games as little records with an NFC tag inside, an animal token for each
+child, lifting the disc to save, a ring of lights that counts down the day's play time, and a parent giving extra time
+from a phone. Domino's case, circuit board and software were made separately for this project. It isn't connected
+to or endorsed by Skiva. Thank you, Simon, for sharing it.</p>
 </section>
 
 {part("words")}
@@ -587,11 +629,11 @@ coin in, and the printer seals it inside.</p>
 </section>
 
 {part("tests")}
-<p>Before the big case parts (many hours each), print ten small pieces that check every fit: holes, slots, buttons
+<p>Before the big case parts (many hours each), print eleven small pieces that check every fit: holes, slots, buttons
 and the lid. Most are cut straight out of the real case parts, so if a test fits, the real part will too. Start with
 01-03 (quick, and they check the printer's own sizing), then the rest.</p>
-{view(Path(__file__).parent / "test prints" / "test-prints.png", "test-prints", "The ten fit test pieces as they lie on the bed", "<b>The fit tests.</b> The files are in the folder <span class='mono'>cad/test prints</span>, numbered 01 to 10.")}
-<h3 id="testlist">The ten fit tests</h3>
+{view(Path(__file__).parent / "test prints" / "test-prints.png", "test-prints", "The eleven fit test pieces as they lie on the bed", "<b>The fit tests.</b> The files are in the folder <span class='mono'>cad/test prints</span>, numbered 01 to 10.")}
+<h3 id="testlist">The eleven fit tests</h3>
 {table(["", "Test", "Colour", "You'll need", "It passes when"], [(TICK, f"<b>{a}</b>", b, c, d) for a, b, c, d in [
     ("01 Coin pocket", "black", "one NFC coin", "With a pause at layer 13, the coin sits flat below the top of the pocket. Afterwards a reader detects it through the floor."),
     ("02 Token slot", "either", "a printed token", "The token's tab drops in about 29 mm with no aiming or pushing: easy for a child."),
@@ -1254,7 +1296,7 @@ bridge or a setting.</p>
 {table(["", "Milestone", "Part"], [(TICK, esc(a), ", ".join(f"[[{k}]]" for k in b)) for a, b in [
     ("Tools and materials all on the bench", ("tools", "materials")),
     ("Printer set up; slicer profile saved", ("printer",)),
-    ("All ten fit tests pass", ("tests",)),
+    ("All eleven fit tests pass", ("tests",)),
     ("Case parts printed and cleaned up", ("caseprint",)),
     ("Discs and tokens printed, coins inside, labels on", ("discs",)),
     ("Practised soldering on a spare board", ("skills",)),
